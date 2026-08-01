@@ -3,12 +3,12 @@ import { getAuth } from 'firebase/auth';
 
 // TODO: Replace the following with your app's Firebase configuration
 const firebaseConfig = {
-    apiKey: "AIzaSyAdO7ukzTcmXp5zULzNa8X8FfraWsGbnCQ",
-    authDomain: "playhive0.firebaseapp.com",
-    projectId: "playhive0",
-    storageBucket: "playhive0.firebasestorage.app",
-    messagingSenderId: "50598329923",
-    appId: "1:50598329923:web:e68e1e33782ee592029ef6"
+    apiKey: import.meta.env.VITE_API_KEY,
+    authDomain: import.meta.env.VITE_AUTH_DOMAIN,
+    projectId: import.meta.env.VITE_PROJECT_ID,
+    storageBucket: import.meta.env.VITE_STORAGE_BUCKET,
+    messagingSenderId: import.meta.env.VITE_MESSAGING_SENDER_ID,
+    appId: import.meta.env.VITE_APP_ID
 };
 
 const app = initializeApp(firebaseConfig);
