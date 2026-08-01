@@ -1,9 +1,10 @@
-import type { NextFunction, Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { verifyFirebaseToken } from '../services/firebase.service.js';
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import asyncHandler from '../utils/asyncHandler.js';
-import { getUser } from '../services/user.service.js';
+import { createUser, getUser } from '../services/user.service.js';
+import { signAccessToken } from '../utils/jwt.js';
 
 export const handleGoogleLogin = asyncHandler(
     async (req: Request, res: Response) => {
@@ -11,14 +12,31 @@ export const handleGoogleLogin = asyncHandler(
 
         if (!token) throw new ApiError(400, "Token is required")
 
-        const userInfo = await verifyFirebaseToken(token);
+        const decoded = await verifyFirebaseToken(token);
 
-        if (!userInfo.email) throw new ApiError(400, "Email is required")
+        if (!decoded.email) throw new ApiError(400, "Email is required")
 
-        const userInDb = await getUser(userInfo.email);
+        let user = await getUser(decoded.email);
 
-        if (!userInDb) throw new ApiError(400, "Email is required")
+        const payload = {
+            name: decoded.name,
+            email: decoded.email,
+            picture: decoded.picture || ""
+        }
 
-        res.status(200).json(new ApiResponse(200, "Login successful", userInDb));
+        if (!user) {
+            const newUser = await createUser(payload);
+            user = newUser;
+        }
+
+        const accessToken = signAccessToken({userId: user._id.toString()});
+
+        res.cookie('accessToken', accessToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+        });
+
+        res.status(200).json(new ApiResponse(200, "Login successful", { ...user.toObject(), accessToken }));
     }
 )
