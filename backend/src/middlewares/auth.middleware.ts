@@ -1,9 +1,9 @@
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
-import { verifyAccessToken, type JwtPayload } from '../utils/jwt.js';
+import { verifyAccessToken } from '../utils/jwt.js';
 import type { Request, Response, NextFunction } from 'express';
 
-export const authMiddleware = asyncHandler(
+const authMiddleware = asyncHandler(
     async (req: Request, res: Response, next: NextFunction) => {
         const token =
             req.cookies.accessToken ??
@@ -26,3 +26,5 @@ export const authMiddleware = asyncHandler(
         next();
     }
 );
+
+export default authMiddleware;
