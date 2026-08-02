@@ -6,8 +6,14 @@ const userSchema = new Schema<IUser>({
     name: { type: String, required: true },
     profilePicture: { type: String, required: false },
     fav_games: [{
-        name: { type: String, required: false },
-        level: { type: Number, required: false }
+        name: {
+             type: String,
+             trim: true,
+            },
+        level: {
+            type: Number,
+            min: 1,
+        }
     }],
 }, { timestamps: true });
 
