@@ -6,6 +6,7 @@ const userSchema = new Schema<IUser>({
     name: { type: String, required: true },
     profilePicture: { type: String, required: false },
     fav_games: [{
+        _id: false,
         name: {
              type: String,
              trim: true,
