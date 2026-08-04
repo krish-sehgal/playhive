@@ -1,8 +1,8 @@
+import type { Request, Response } from "express";
 import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import type { Request, Response } from "express";
-import { writePost } from "../services/post.service.js";
 import ApiResponse from "../utils/ApiResponse.js";
+import { writePost, readNearbyPosts } from "../services/post.service.js";
 import { GAME_NAMES } from "../types/index.js";
 
 export const createPost = asyncHandler(
@@ -56,5 +56,43 @@ export const createPost = asyncHandler(
 
         res.status(201).json(new ApiResponse(201, 'Post created successfully', post));
 
+    }
+)
+
+export const listNearbyPosts = asyncHandler(
+    async (req: Request, res: Response) => {
+        const { latitude, longitude, radius } = req.query;
+
+        const lat = Number(latitude);
+        const lng = Number(longitude);
+        const rad = Number(radius);
+
+        if (
+            typeof lat !== 'number'
+            || isNaN(lat)
+            || lat < -90
+            || lat > 90
+        ) {
+            throw new ApiError(400, 'Invalid latitude');
+        }
+        if (
+            typeof lng !== 'number'
+            || isNaN(lng)
+            || lng < -180
+            || lng > 180
+        ) {
+            throw new ApiError(400, 'Invalid longitude');
+        }
+        if (
+            typeof rad !== 'number'
+            || isNaN(rad)
+            || rad <= 0
+        ) {
+            throw new ApiError(400, 'Invalid radius');
+        }
+
+        const posts = await readNearbyPosts(lat, lng, rad);
+
+        res.status(200).json(new ApiResponse(200, 'Nearby posts retrieved successfully', posts));
     }
 )

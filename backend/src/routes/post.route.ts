@@ -1,12 +1,9 @@
 import { Router } from "express";
-import { createPost } from "../controllers/post.controller.js";
+import { createPost, listNearbyPosts } from "../controllers/post.controller.js";
 
 const postRouter = Router();
 
 postRouter.post('/create', createPost);
-
-// postRouter.get('/list', (req, res) => {
-//     res.send('List nearby posts route');
-// })
+postRouter.get('/list/nearby', listNearbyPosts);
 
 export default postRouter;

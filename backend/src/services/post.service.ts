@@ -19,3 +19,23 @@ export const writePost = (
         venue_location
     });
 }
+
+export const readNearbyPosts = (
+    latitude: number,
+    longitude: number,
+    radius: number
+) => {
+    return Post.aggregate([
+        {
+            $geoNear: {
+                near: {
+                    type: "Point",
+                    coordinates: [longitude, latitude]
+                },
+                distanceField: "distance",
+                maxDistance: radius,
+                spherical: true
+            }
+        }
+    ]);
+}
