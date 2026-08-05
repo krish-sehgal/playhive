@@ -3,10 +3,11 @@ import { Route, Routes } from "react-router-dom"
 import ProtectRoute from "./components/ProtectRoute"
 import Login from "./pages/Login"
 import Home from "./pages/Home"
+import useAuth from "./hooks/useAuth";
 
 
 function App() {
-  const isAuthenticated = false; // Replace with your authentication logic
+  const isAuthenticated: boolean = !!useAuth(); // Replace with your authentication logic
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
