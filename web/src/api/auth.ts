@@ -1,19 +1,7 @@
-import axios from "axios";
+import api from "./axios";
 
-export const login = async (token: string) => {
-    const { data } = await axios.post("/auth/google", {
-        token,
-    });
+export const getCurrentUser = () =>
+    api.get("/api/v1/user/me");
 
-    return data.data;
-};
-
-export const getCurrentUser = async () => {
-    const { data } = await axios.get("/auth/me");
-
-    return data.data;
-};
-
-export const logout = async () => {
-    await axios.post("/auth/logout");
-};
+export const logout = () =>
+    api.post("/api/v1/auth/logout");

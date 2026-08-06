@@ -1,11 +1,18 @@
 import { Navigate, Outlet } from "react-router-dom";
+import { useAuthStore } from "../store/auth.store";
 
-interface ProtectRouteProps {
-    isAuthenticated: boolean;
-}
+function ProtectRoute() {
+    const { user, loading } = useAuthStore();
 
-function ProtectRoute({ isAuthenticated }: ProtectRouteProps) {
-    return isAuthenticated ? <Outlet /> : <Navigate to="/login" />;
+    if (loading) {
+        return <div>Loading...</div>;
+    }
+
+    if (!user) {
+        return <Navigate to="/login" replace />;
+    }
+
+    return <Outlet />;
 }
 
 export default ProtectRoute;
