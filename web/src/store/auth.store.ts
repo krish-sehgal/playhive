@@ -1,16 +1,10 @@
 import { create } from "zustand";
 
-export interface User {
-    _id: string;
-    name: string;
-    email: string;
-}
-
 interface AuthState {
-    user: User | null;
+    user: string | null;
     loading: boolean;
 
-    setUser: (user: User | null) => void;
+    setUser: (user: string | null) => void;
     setLoading: (loading: boolean) => void;
     logout: () => void;
 }

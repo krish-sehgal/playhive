@@ -10,7 +10,7 @@ export function useAuth() {
             setLoading(true);
             try {
                 const response = await getCurrentUser();
-                setUser(response.data.user);
+                setUser(response.data.data.userId);
             } catch (error) {
                 console.error('Error fetching user:', error);
                 setUser(null);
