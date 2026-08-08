@@ -6,5 +6,5 @@ export const getCurrentUser = () =>
 export const login = (token: string) =>
     api.post("/oauth/google/login", { token });
 
-// export const logout = () =>
-//     api.post("/api/v1/auth/logout");
+export const logout = () =>
+    api.post("oauth/logout");

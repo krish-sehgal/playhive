@@ -29,7 +29,7 @@ export const handleGoogleLogin = asyncHandler(
             user = newUser;
         }
 
-        const accessToken = signAccessToken({userId: user._id.toString()});
+        const accessToken = signAccessToken({ userId: user._id.toString() });
 
         res.cookie('accessToken', accessToken, {
             httpOnly: true,
@@ -38,5 +38,17 @@ export const handleGoogleLogin = asyncHandler(
         });
 
         res.status(200).json(new ApiResponse(200, "Login successful", { ...user.toObject(), accessToken }));
+    }
+)
+
+export const handleLogout = asyncHandler(
+    async (req: Request, res: Response) => {
+        res.clearCookie('accessToken', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+        });
+
+        res.status(200).json(new ApiResponse(200, "logout successfull"));
     }
 )

@@ -4,7 +4,7 @@ import type { IPost } from '../types/index.js';
 const postSchema = new Schema<IPost>({
     game_name: {
         type: String,
-        enum: ['badminton', 'frisbee'],
+        enum: ['football', 'cricket', 'badminton', 'basketball', 'tennis', 'frisbee'],
         required: true,
         trim: true
     },

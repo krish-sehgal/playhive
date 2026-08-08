@@ -13,7 +13,7 @@ export interface IUser {
 }
 
 export interface IPost {
-    game_name: 'badminton' | 'frisbee';
+    game_name: 'football' | 'cricket' | 'badminton' | 'basketball' | 'tennis' | 'frisbee';
     expected_players_level: 'beginner' | 'intermediate' | 'advanced';
     creator: ObjectId;
     schedule_datetime: Date;
@@ -26,6 +26,10 @@ export interface IPost {
 }
 
 export const GAME_NAMES = [
+    "football",
+    "cricket",
     "badminton",
+    "basketball",
+    "tennis",
     "frisbee",
 ] as const;

@@ -3,7 +3,7 @@ import Post from "../models/post.model.js";
 
 export const writePost = (
     userId: ObjectId,
-    game_name: "badminton" | "frisbee",
+    game_name: "football" | "cricket" | "badminton" | "basketball" | "tennis" | "frisbee",
     expected_players_level: "beginner" | "intermediate" | "advanced",
     schedule_datetime: Date,
     venue_location: {
