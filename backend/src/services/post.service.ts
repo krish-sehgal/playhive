@@ -39,3 +39,9 @@ export const readNearbyPosts = (
         }
     ]);
 }
+
+export const getPost = (id: string) => {
+    return Post.findById(id)
+        .populate("creator", "name profilePicture")
+        .lean();
+}

@@ -2,8 +2,9 @@ import type { Request, Response } from "express";
 import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiResponse from "../utils/ApiResponse.js";
-import { writePost, readNearbyPosts } from "../services/post.service.js";
+import { writePost, readNearbyPosts, getPost } from "../services/post.service.js";
 import { GAME_NAMES } from "../types/index.js";
+import mongoose from "mongoose";
 
 export const createPost = asyncHandler(
     async (req: Request, res: Response) => {
@@ -94,5 +95,29 @@ export const listNearbyPosts = asyncHandler(
         const posts = await readNearbyPosts(lat, lng, rad);
 
         res.status(200).json(new ApiResponse(200, 'Nearby posts retrieved successfully', posts));
+    }
+)
+
+export const findPost = asyncHandler(
+    async (req, res) => {
+        const id = typeof req.params.id === 'string' ? req.params.id : undefined;
+
+        if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+            throw new ApiError(400, "Invalid post ID");
+        }
+
+        const post = await getPost(id);
+
+        if (!post) {
+            throw new ApiError(404, "Post not found");
+        }
+
+        return res.status(200).json(
+            new ApiResponse(
+                200,
+                "Post fetched successfully",
+                post
+            )
+        );
     }
 )
