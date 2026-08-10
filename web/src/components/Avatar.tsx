@@ -1,4 +1,5 @@
 interface AvatarProps {
+  // key?: string;
   initials?: string;
   imgUrl?: string;
   onClick?: () => void;

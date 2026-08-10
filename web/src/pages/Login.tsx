@@ -102,7 +102,7 @@ function Login() {
   return (
     <div className="w-full bg-black">
       {/* Mobile */}
-      <div className="flex min-h-screen w-full flex-col bg-neutral-950 px-6 py-8 text-white md:hidden">
+      <div className="flex min-h-screen w-full flex-col bg-neutral-950 px-6 py-8 text-white">
         <Logo />
 
         <h1 className="mt-6 text-2xl font-bold leading-snug">Let's get you in the game.</h1>
@@ -118,49 +118,6 @@ function Login() {
 
         <div className="mt-4">
           <GoogleButton loading={loading} onClick={handleGoogleLogin} />
-        </div>
-      </div>
-
-      {/* Desktop */}
-      <div className="hidden min-h-screen w-full bg-black md:grid md:grid-cols-2">
-        <div className="flex flex-col justify-between px-16 py-14">
-          <div>
-            <Logo />
-            <h1 className="mt-8 max-w-md text-5xl font-bold leading-tight text-white">
-              Find your game. Fast.
-            </h1>
-            <p className="mt-4 max-w-sm text-sm text-neutral-500">
-              Join pickup games near you in under 60 seconds.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3">
-            {FEATURES.map((f) => (
-              <FeatureRow key={f.title} {...f} />
-            ))}
-          </div>
-        </div>
-
-        <div className="flex items-center justify-center px-16">
-          <div className="w-full max-w-sm rounded-3xl border border-neutral-800 bg-neutral-950 p-8">
-            <div className="text-center">
-              <Logo className="justify-center" />
-              <h2 className="mt-4 text-xl font-bold text-white">Let's get you in the game.</h2>
-              <p className="mt-1 text-sm text-neutral-500">Sign in to find players near you.</p>
-            </div>
-
-            <div className="mt-8 flex items-center gap-3">
-              <div className="h-px flex-1 bg-neutral-800" />
-              <span className="text-[10px] font-medium tracking-widest text-neutral-500">
-                CONTINUE WITH
-              </span>
-              <div className="h-px flex-1 bg-neutral-800" />
-            </div>
-
-            <div className="mt-4">
-              <GoogleButton loading={loading} onClick={handleGoogleLogin} />
-            </div>
-          </div>
         </div>
       </div>
     </div>

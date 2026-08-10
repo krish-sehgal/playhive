@@ -5,6 +5,9 @@ import Login from "./pages/Login"
 import HomePage from "./pages/Home"
 import { useAuth } from "./hooks/useAuth";
 import CreateGame from "./pages/CreateGame";
+import Profile from "./pages/Profile";
+import Layout from "./Layout";
+import Game from "./pages/Game";
 
 
 function App() {
@@ -12,9 +15,13 @@ function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-      <Route element={<ProtectRoute />}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/create" element={<CreateGame />} />
+      <Route path="/game/:id" element={<Game />} />
+      <Route element={<Layout />} >
+        <Route element={<ProtectRoute />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/create" element={<CreateGame />} />
+          <Route path="/profile" element={<Profile />} />
+        </Route>
       </Route>
     </Routes>
   )

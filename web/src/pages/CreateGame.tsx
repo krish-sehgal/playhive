@@ -5,6 +5,7 @@ import { auth } from "../firebase";
 import Logo from "../components/Logo";
 import Avatar from "../components/Avatar";
 import { createGame } from "../api/post";
+import toast from "react-hot-toast";
 
 // ---- Types ----------------------------------------------------------------
 
@@ -108,7 +109,8 @@ export default function CreateGame(): JSX.Element {
       navigate("/");
     } catch (err: any) {
       console.error(err);
-      alert(err.response?.data?.message || "Failed to create game");
+      toast.error(err.response?.data?.message || "Failed to create game")
+      // alert(err.response?.data?.message || "Failed to create game");
     } finally {
       setSubmitting(false);
     }
@@ -196,7 +198,7 @@ export default function CreateGame(): JSX.Element {
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full bg-transparent text-sm font-medium text-white focus:outline-none [color-scheme:dark]"
+                  className="w-full bg-transparent text-sm font-medium text-white focus:outline-none scheme-dark"
                 />
               </div>
             </div>
@@ -208,7 +210,7 @@ export default function CreateGame(): JSX.Element {
                   type="time"
                   value={time}
                   onChange={(e) => setTime(e.target.value)}
-                  className="w-full bg-transparent text-sm font-medium text-white focus:outline-none [color-scheme:dark]"
+                  className="w-full bg-transparent text-sm font-medium text-white focus:outline-none scheme-dark"
                 />
               </div>
             </div>

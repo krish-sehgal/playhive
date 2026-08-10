@@ -14,3 +14,23 @@ export interface Feature {
   title: string;
   description: string;
 }
+
+interface Player {
+  id: string;
+  name: string;
+  initial: string;
+}
+
+export interface GameDetails {
+  sport: string;
+  title: string;
+  date: string;
+  time: string;
+  location: string;
+  distanceKm: number;
+  skillLevel: "Beginner" | "Intermediate" | "Advanced";
+  host: { name: string; initial: string };
+  playersNeeded: number;
+  players: Player[];
+  description: string;
+}
