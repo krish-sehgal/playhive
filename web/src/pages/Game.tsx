@@ -1,29 +1,22 @@
-import { useState } from "react";
-import type { GameDetails } from "../types";
-import { ArrowLeft, Clock, MapPin, Share2, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import type { GamePost } from "../types";
+import { ArrowLeft, Clock, Loader2, MapPin, Share2 } from "lucide-react";
 import Logo from "../components/Logo";
 import Avatar from "../components/Avatar";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
+import { getGame } from "../api/post";
 
-const GAME: GameDetails = {
-    sport: "Football",
-    title: "Sunday Evening 5-a-side",
-    date: "Sat, 14 Jun 2025",
-    time: "6:00 PM",
-    location: "DLF Sports Complex, Sector 45",
-    distanceKm: 1.8,
-    skillLevel: "Intermediate",
-    host: { name: "Rahul Sharma", initial: "R" },
-    playersNeeded: 10,
-    players: [
-        { id: "1", name: "Rahul", initial: "R" },
-        { id: "2", name: "Aman", initial: "A" },
-        { id: "3", name: "Vikram", initial: "V" },
-        { id: "4", name: "Sana", initial: "S" },
-    ],
-    description:
-        "Casual 5-a-side game, all skill levels welcome. Bring your own football boots, we'll have bibs for teams. Water and first aid on site.",
-};
+function formatSchedule(datetime: string) {
+    const date = new Date(datetime);
+    const dateString = date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    const timeString = date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    return { dateString, timeString };
+}
+
+function formatCoordinates(coordinates: [number, number]) {
+    const [lng, lat] = coordinates;
+    return `${Math.abs(lat).toFixed(4)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lng).toFixed(4)}°${lng >= 0 ? "E" : "W"}`;
+}
 
 function InfoRow({
     icon: Icon,
@@ -47,98 +40,113 @@ function InfoRow({
 
 function Game() {
     const [joined, setJoined] = useState(false);
-    const spotsLeft = GAME.playersNeeded - GAME.players.length;
+    const [game, setGame] = useState<GamePost | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
     const { id } = useParams();
-    console.log(id);
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        if (!id) return;
+
+        setLoading(true);
+        setError("");
+
+        getGame(id)
+            .then((res) => setGame(res.data.data))
+            .catch((err) => setError(err.response?.data?.message || "Failed to load game"))
+            .finally(() => setLoading(false));
+    }, [id]);
+
+    if (loading) {
+        return (
+            <div className="flex min-h-screen w-full flex-col items-center justify-center gap-3 bg-black text-white">
+                <Loader2 size={28} className="animate-spin text-emerald-400" />
+                <p className="text-sm text-neutral-500">Loading game...</p>
+            </div>
+        );
+    }
+
+    if (error || !game) {
+        return (
+            <div className="flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-black px-5 text-white">
+                <p className="text-sm text-neutral-400">{error || "Game not found"}</p>
+                <button
+                    onClick={() => navigate("/")}
+                    className="rounded-xl bg-emerald-400 px-6 py-2.5 text-sm font-semibold text-black hover:bg-emerald-300"
+                >
+                    Back to Home
+                </button>
+            </div>
+        );
+    }
+
+    const sport = game.game_name.charAt(0).toUpperCase() + game.game_name.slice(1);
+    const level = game.expected_players_level.charAt(0).toUpperCase() + game.expected_players_level.slice(1);
+    const { dateString, timeString } = formatSchedule(game.schedule_datetime);
+    const hostName = game.creator?.name || "Host";
+    const hostInitial = hostName.charAt(0).toUpperCase();
+    const creatorAvatar = game.creator?.profilePicture || undefined;
+    const locationLabel = formatCoordinates(game.venue_location.coordinates);
 
     return (
         <div className="min-h-screen w-full bg-black text-white">
             {/* Top bar */}
             <div className="flex items-center justify-between border-b border-neutral-900 px-5 py-4 sm:px-10">
                 <div className="flex items-center gap-3">
-                    <button className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-800 text-neutral-300 hover:bg-neutral-900">
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-800 text-neutral-300 hover:bg-neutral-900"
+                    >
                         <ArrowLeft size={16} />
                     </button>
                     <span className="hidden sm:block">
                         <Logo />
                     </span>
                 </div>
-                <button className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-800 text-neutral-300 hover:bg-neutral-900">
-                    <Share2 size={15} />
-                </button>
+                <div className="flex items-center gap-3">
+                    <button className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-800 text-neutral-300 hover:bg-neutral-900">
+                        <Share2 size={15} />
+                    </button>
+                    <Avatar initials={hostInitial} imgUrl={creatorAvatar} />
+                </div>
             </div>
 
             <div className="mx-auto max-w-3xl px-5 py-8 sm:px-6">
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <span className="rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-400">
-                        {GAME.sport}
+                        {sport}
                     </span>
                     <span className="rounded-full bg-neutral-900 px-3 py-1 text-xs font-medium text-neutral-400">
-                        {GAME.skillLevel}
+                        {level}
                     </span>
                 </div>
 
-                <h1 className="mt-4 text-2xl font-bold sm:text-3xl">{GAME.title}</h1>
+                <h1 className="mt-4 text-2xl font-bold sm:text-3xl">
+                    {sport} · {level}
+                </h1>
 
                 {/* Host */}
                 <div className="mt-3 flex items-center gap-2 text-sm text-neutral-400">
                     <div className="flex h-6 w-6 items-center justify-center rounded-full border border-emerald-400 text-[11px] font-semibold text-emerald-400">
-                        {GAME.host.initial}
+                        {hostInitial}
                     </div>
-                    Hosted by <span className="font-medium text-white">{GAME.host.name}</span>
+                    Hosted by <span className="font-medium text-white">{hostName}</span>
                 </div>
 
                 {/* Info grid */}
                 <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <InfoRow icon={Clock} label="Date & Time" value={`${GAME.date} · ${GAME.time}`} />
-                    <InfoRow
-                        icon={MapPin}
-                        label="Location"
-                        value={`${GAME.location} · ${GAME.distanceKm} km away`}
-                    />
-                </div>
-
-                {/* Players */}
-                <div className="mt-6 rounded-2xl border border-neutral-800 bg-neutral-950 p-5">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                            <Users size={16} className="text-emerald-400" />
-                            <span className="text-sm font-semibold">
-                                {GAME.players.length}/{GAME.playersNeeded} players joined
-                            </span>
-                        </div>
-                        <span className="text-xs text-neutral-500">
-                            {spotsLeft > 0 ? `${spotsLeft} spots left` : "Full"}
-                        </span>
-                    </div>
-
-                    <div className="mt-4 flex items-center gap-2">
-                        {GAME.players.map((p) => (
-                            <Avatar key={p.id} initials={p.initial} />
-                        ))}
-                        {spotsLeft > 0 && (
-                            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-dashed border-neutral-700 text-xs text-neutral-500">
-                                +{spotsLeft}
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Progress bar */}
-                    <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-neutral-900">
-                        <div
-                            className="h-full rounded-full bg-emerald-400"
-                            style={{
-                                width: `${(GAME.players.length / GAME.playersNeeded) * 100}%`,
-                            }}
-                        />
-                    </div>
+                    <InfoRow icon={Clock} label="Date & Time" value={`${dateString} · ${timeString}`} />
+                    <InfoRow icon={MapPin} label="Location" value={locationLabel} />
                 </div>
 
                 {/* Description */}
                 <div className="mt-6">
                     <h2 className="text-sm font-semibold text-neutral-300">Match Details</h2>
-                    <p className="mt-2 text-sm leading-relaxed text-neutral-500">{GAME.description}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-neutral-500">
+                        Looking for {level.toLowerCase()}-level players for a {sport} game.
+                    </p>
                 </div>
             </div>
 
@@ -147,21 +155,20 @@ function Game() {
                 <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
                     <div className="hidden sm:block">
                         <p className="text-sm font-semibold">
-                            {spotsLeft > 0 ? `${spotsLeft} spots left` : "Game is full"}
+                            {joined ? "You've joined this game" : "Join this game"}
                         </p>
                         <p className="text-xs text-neutral-500">
-                            {GAME.date} · {GAME.time}
+                            {dateString} · {timeString}
                         </p>
                     </div>
                     <button
                         onClick={() => setJoined((j) => !j)}
-                        disabled={spotsLeft === 0 && !joined}
                         className={`w-full rounded-xl py-3.5 text-sm font-semibold transition-colors sm:w-auto sm:px-10 ${joined
                             ? "border border-emerald-400/60 text-emerald-400"
                             : "bg-emerald-400 text-black shadow-lg shadow-emerald-400/30"
-                            } disabled:cursor-not-allowed disabled:opacity-50`}
+                            }`}
                     >
-                        {joined ? "Leave Game" : spotsLeft === 0 ? "Game Full" : "Join Game"}
+                        {joined ? "Leave Game" : "Join Game"}
                     </button>
                 </div>
             </div>

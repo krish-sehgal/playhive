@@ -147,9 +147,9 @@ function HomePage(): JSX.Element {
                 </div>
 
                 <div className="mt-3 flex justify-end">
-                  <button onClick={() => alert("Successfully joined!")} className="rounded-xl bg-emerald-400 px-6 py-2 text-sm font-semibold text-black hover:bg-emerald-300">
-                    Join
-                  </button>
+                  <Link to={'/game/'+ game.id} className="rounded-xl bg-emerald-400 px-6 py-2 text-sm font-semibold text-black hover:bg-emerald-300">
+                    View
+                  </Link>
                 </div>
               </div>
             ))}

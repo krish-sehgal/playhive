@@ -18,3 +18,5 @@ export const getNearbyGames = (latitude: number, longitude: number, radius: numb
       radius,
     },
   });
+
+export const getGame = (id: string) => api.get(`/post/${id}`);

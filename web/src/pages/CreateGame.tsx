@@ -87,9 +87,9 @@ export default function CreateGame(): JSX.Element {
       setLocationError("Please pick a location first.");
       return;
     }
-    
+
     setSubmitting(true);
-    
+
     // Combine date and time into ISO string
     const schedule = new Date(`${date}T${time}:00`);
 
@@ -122,26 +122,28 @@ export default function CreateGame(): JSX.Element {
       <div className="flex items-center justify-between border-b border-neutral-900 px-6 py-4 sm:px-10">
         <Logo />
         <div className="flex items-center gap-4">
-          <Avatar 
+          <Avatar
             initials={auth.currentUser?.displayName?.charAt(0).toUpperCase() || "U"}
             imgUrl={auth.currentUser?.photoURL || undefined}
           />
-          <button
+          {/* <button
             onClick={handleCreateGame}
             disabled={submitting}
             className="rounded-xl bg-emerald-400 px-4 py-2 text-sm font-semibold text-black hover:bg-emerald-300 disabled:opacity-50"
           >
             {submitting ? "Creating..." : "Create Game"}
-          </button>
+          </button> */}
         </div>
       </div>
 
       {/* Content */}
-      <div className="mx-auto max-w-2xl px-6 py-10 sm:px-0">
-        <h1 className="text-3xl font-bold">Create a Game</h1>
-        <p className="mt-1 text-sm text-neutral-500">
-          Fill in the details and find players in minutes.
-        </p>
+      <div className="mx-auto max-w-2xl">
+        <div className="px-4 py-2">
+          <h1 className="text-3xl font-bold">Create a Game</h1>
+          <p className="mt-1 text-sm text-neutral-500">
+            Fill in the details and find players in minutes.
+          </p>
+        </div>
 
         <div className="mt-8 rounded-2xl border border-neutral-800 bg-neutral-950 p-6">
           {/* Sport */}
@@ -241,7 +243,7 @@ export default function CreateGame(): JSX.Element {
           {/* Skill Level */}
           <div className="mt-5">
             <FieldLabel>Skill Level</FieldLabel>
-            <div className="flex gap-2">
+            <div className="flex gap-2 overflow-x-scroll">
               {SKILL_LEVELS.map((level) => (
                 <button
                   key={level}

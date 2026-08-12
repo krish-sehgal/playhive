@@ -21,6 +21,22 @@ interface Player {
   initial: string;
 }
 
+export interface GamePost {
+  _id: string;
+  game_name: string;
+  expected_players_level: string;
+  creator: {
+    _id: string;
+    name: string;
+    profilePicture?: string;
+  };
+  schedule_datetime: string;
+  venue_location: {
+    type: "Point";
+    coordinates: [number, number];
+  };
+}
+
 export interface GameDetails {
   sport: string;
   title: string;
