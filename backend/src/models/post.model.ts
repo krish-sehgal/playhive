@@ -33,6 +33,22 @@ const postSchema = new Schema<IPost>({
             type: [Number],
             required: true
         }
+    },
+    venue_name: {
+        type: String,
+        required: true,
+        trim: true
+    },
+    max_players: {
+        type: Number,
+        max: 30,
+        min: 2,
+        required: true
+    },
+    players: {
+        type: [Schema.Types.ObjectId],
+        ref: 'User',
+        default: []
     }
 }, {
     timestamps: true

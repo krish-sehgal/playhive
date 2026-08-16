@@ -6,12 +6,9 @@ import { useAuthStore } from '../store/auth.store';
 import { logout } from '../api/auth';
 import { auth } from '../firebase';
 import type { Game, Sport } from "../types";
-import SportPill from "../components/SportPill";
 import Avatar from "../components/Avatar";
 import { Link } from "react-router-dom";
 import { getNearbyGames } from "../api/post";
-
-const SPORTS: Sport[] = ["Football", "Cricket", "Badminton", "Basketball", "Tennis"];
 
 function HomePage(): JSX.Element {
   const { user, logout: clearAuth } = useAuthStore();
@@ -37,8 +34,7 @@ function HomePage(): JSX.Element {
       setLoading(false)
     }
   }
-
-  const [activeSport, setActiveSport] = useState<Sport>("Football");
+  
   const [games, setGames] = useState<Game[]>([]);
   const [fetchingGames, setFetchingGames] = useState(false);
 

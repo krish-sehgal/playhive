@@ -8,6 +8,8 @@ export const createGame = (data: {
     type: "Point";
     coordinates: [number, number];
   };
+  venue_name: string;
+  max_players: number;
 }) => api.post("/post/create", data);
 
 export const getNearbyGames = (latitude: number, longitude: number, radius: number) =>
@@ -19,4 +21,6 @@ export const getNearbyGames = (latitude: number, longitude: number, radius: numb
     },
   });
 
-export const getGame = (id: string) => api.get(`/post/${id}`);
+export const getGame = (gameId: string) => api.get(`/post/${gameId}`);
+
+export const joinGame = (gameId: string) => api.post(`/post/${gameId}/join`);

@@ -17,9 +17,9 @@ function App() {
       <Route path="/login" element={<Login />} />
       <Route element={<ProtectRoute />}>
         <Route path="/game/:id" element={<Game />} />
+          <Route path="/create" element={<CreateGame />} />
         <Route element={<Layout />} >
           <Route path="/" element={<HomePage />} />
-          <Route path="/create" element={<CreateGame />} />
           <Route path="/profile" element={<Profile />} />
         </Route>
       </Route>

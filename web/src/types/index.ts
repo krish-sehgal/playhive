@@ -35,6 +35,13 @@ export interface GamePost {
     type: "Point";
     coordinates: [number, number];
   };
+  venue_name: string;
+  max_players: number;
+  players: {
+    _id: string;
+    name: string;
+    profilePicture?: string;
+  }[];
 }
 
 export interface GameDetails {

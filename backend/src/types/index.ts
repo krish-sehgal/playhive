@@ -1,4 +1,4 @@
-import type { ObjectId } from "mongoose";
+import type { Types } from "mongoose";
 
 export interface IUser {
     email: string;
@@ -15,12 +15,40 @@ export interface IUser {
 export interface IPost {
     game_name: 'football' | 'cricket' | 'badminton' | 'basketball' | 'tennis' | 'frisbee';
     expected_players_level: 'beginner' | 'intermediate' | 'advanced';
-    creator: ObjectId;
+    creator: Types.ObjectId;
     schedule_datetime: Date;
     venue_location: {
         type: 'Point';
         coordinates: [number, number];
     };
+    venue_name: string;
+    max_players: number;
+    players: Types.ObjectId[];
+    createdAt?: Date;
+    updatedAt?: Date;
+}
+
+export interface IPopulatedPost {
+    _id: Types.ObjectId;
+    game_name: 'football' | 'cricket' | 'badminton' | 'basketball' | 'tennis' | 'frisbee';
+    expected_players_level: 'beginner' | 'intermediate' | 'advanced';
+    creator: {
+        _id: Types.ObjectId;
+        name: string;
+        profilePicture?: string;
+    };
+    schedule_datetime: Date;
+    venue_location: {
+        type: 'Point';
+        coordinates: [number, number];
+    };
+    venue_name: string;
+    max_players: number;
+    players: {
+        _id: Types.ObjectId;
+        name: string;
+        profilePicture?: string;
+    }[];
     createdAt?: Date;
     updatedAt?: Date;
 }

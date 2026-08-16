@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { GamePost } from "../types";
-import { ArrowLeft, Clock, Loader2, MapPin, Share2 } from "lucide-react";
+import { ArrowLeft, Clock, Loader2, MapPin, Share2, Users } from "lucide-react";
 import Logo from "../components/Logo";
 import Avatar from "../components/Avatar";
 import { useNavigate, useParams } from "react-router-dom";
-import { getGame } from "../api/post";
+import { getGame, joinGame } from "../api/post";
+import { useAuthStore } from "../store/auth.store";
+import toast from "react-hot-toast";
 
 function formatSchedule(datetime: string) {
     const date = new Date(datetime);
@@ -39,14 +41,15 @@ function InfoRow({
 }
 
 function Game() {
-    const [joined, setJoined] = useState(false);
     const [game, setGame] = useState<GamePost | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [joining, setJoining] = useState(false);
     const { id } = useParams();
     const navigate = useNavigate();
+    const userId = useAuthStore((state) => state.user);
 
-    useEffect(() => {
+    const fetchGame = useCallback(() => {
         if (!id) return;
 
         setLoading(true);
@@ -57,6 +60,26 @@ function Game() {
             .catch((err) => setError(err.response?.data?.message || "Failed to load game"))
             .finally(() => setLoading(false));
     }, [id]);
+
+    useEffect(() => {
+        fetchGame();
+    }, [fetchGame]);
+
+    async function handleJoin() {
+        if (!id) return;
+
+        setJoining(true);
+
+        try {
+            const res = await joinGame(id);
+            setGame(res.data.data);
+            toast.success("Joined the game!");
+        } catch (err: any) {
+            toast.error(err.response?.data?.message || "Failed to join game");
+        } finally {
+            setJoining(false);
+        }
+    }
 
     if (loading) {
         return (
@@ -87,7 +110,12 @@ function Game() {
     const hostName = game.creator?.name || "Host";
     const hostInitial = hostName.charAt(0).toUpperCase();
     const creatorAvatar = game.creator?.profilePicture || undefined;
-    const locationLabel = formatCoordinates(game.venue_location.coordinates);
+    const locationLabel = game.venue_name || formatCoordinates(game.venue_location.coordinates);
+    const players = game.players ?? [];
+    const spotsLeft = game.max_players - players.length - 1;
+    const isFull = spotsLeft <= 0;
+    const isJoined = userId !== null && players.some((p) => p._id === userId);
+    const isHost = userId !== null && game.creator._id === userId;
 
     return (
         <div className="min-h-screen w-full bg-black text-white">
@@ -141,6 +169,48 @@ function Game() {
                     <InfoRow icon={MapPin} label="Location" value={locationLabel} />
                 </div>
 
+                {/* Players */}
+                <div className="mt-6 rounded-2xl border border-neutral-800 bg-neutral-950 p-5">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <Users size={16} className="text-emerald-400" />
+                            <span className="text-sm font-semibold">
+                                {players.length + 1}/{game.max_players} players
+                            </span>
+                        </div>
+                        <span className="text-xs text-neutral-500">
+                            {isFull ? "Full" : `${spotsLeft} spots left`}
+                        </span>
+                    </div>
+
+                    <div className="mt-4 flex items-center gap-2">
+                        <Avatar
+                            key={game.creator._id}
+                            initials={hostInitial}
+                            imgUrl={creatorAvatar}
+                        />
+                        {players.map((p) => (
+                            <Avatar
+                                key={p._id}
+                                initials={p.name?.charAt(0).toUpperCase() || "P"}
+                                imgUrl={p.profilePicture || undefined}
+                            />
+                        ))}
+                        {!isFull && (
+                            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-dashed border-neutral-700 text-xs text-neutral-500">
+                                +{spotsLeft}
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-neutral-900">
+                        <div
+                            className="h-full rounded-full bg-emerald-400"
+                            style={{ width: `${((players.length + 1) / game.max_players) * 100}%` }}
+                        />
+                    </div>
+                </div>
+
                 {/* Description */}
                 <div className="mt-6">
                     <h2 className="text-sm font-semibold text-neutral-300">Match Details</h2>
@@ -155,20 +225,33 @@ function Game() {
                 <div className="mx-auto flex max-w-3xl items-center justify-between gap-4">
                     <div className="hidden sm:block">
                         <p className="text-sm font-semibold">
-                            {joined ? "You've joined this game" : "Join this game"}
+                            {isJoined ? "You've joined this game" : isFull ? "Game is full" : "Join this game"}
                         </p>
                         <p className="text-xs text-neutral-500">
                             {dateString} · {timeString}
                         </p>
                     </div>
                     <button
-                        onClick={() => setJoined((j) => !j)}
-                        className={`w-full rounded-xl py-3.5 text-sm font-semibold transition-colors sm:w-auto sm:px-10 ${joined
+                        onClick={handleJoin}
+                        disabled={joining || isJoined || isFull || isHost}
+                        className={`w-full rounded-xl py-3.5 text-sm font-semibold transition-colors sm:w-auto sm:px-10 ${isJoined
                             ? "border border-emerald-400/60 text-emerald-400"
                             : "bg-emerald-400 text-black shadow-lg shadow-emerald-400/30"
-                            }`}
+                            } disabled:cursor-not-allowed disabled:opacity-50`}
                     >
-                        {joined ? "Leave Game" : "Join Game"}
+                        {joining ? (
+                            <span className="flex items-center justify-center gap-2">
+                                <Loader2 size={16} className="animate-spin" /> Joining...
+                            </span>
+                        ) : isJoined ? (
+                            "Joined"
+                        ) : isHost ? (
+                            "Hosting"
+                        ) : isFull ? (
+                            "Game Full"
+                        ) : (
+                            "Join Game"
+                        )}
                     </button>
                 </div>
             </div>
