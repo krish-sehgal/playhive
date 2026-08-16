@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
-import { writePost, readNearbyPosts, getPost, joinPost } from "../services/post.service.js";
+import { writePost, readNearbyPosts, getPost, joinPost, findScheduleConflict } from "../services/post.service.js";
 import { GAME_NAMES } from "../types/index.js";
 
 export const createPost = asyncHandler(
@@ -64,6 +64,12 @@ export const createPost = asyncHandler(
         }
 
         const scheduleDate = new Date(schedule_datetime);
+
+        const conflict = await findScheduleConflict(req.user.userId, scheduleDate);
+
+        if (conflict) {
+            throw new ApiError(409, "You already have a game within 2 hours of this one.");
+        }
 
         const post = await writePost(req.user.userId, game_name as typeof GAME_NAMES[number], expected_players_level as 'beginner' | 'intermediate' | 'advanced', scheduleDate, venue_location, venue_name, max_players);
 
@@ -164,6 +170,12 @@ export const joinGame = asyncHandler(
 
         if (players.length >= post.max_players - 1) {
             throw new ApiError(400, 'Game is already full');
+        }
+
+        const conflict = await findScheduleConflict(req.user.userId, post.schedule_datetime);
+
+        if (conflict) {
+            throw new ApiError(409, "You already have a game within 2 hours of this one.");
         }
 
         const updatedPost = await joinPost(id, req.user.userId);

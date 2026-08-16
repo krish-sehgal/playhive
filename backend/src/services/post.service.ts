@@ -2,6 +2,16 @@ import type { Types } from "mongoose";
 import Post from "../models/post.model.js";
 import type { IPopulatedPost } from "../types/index.js";
 
+const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+
+export const findScheduleConflict = (userId: string, schedule: Date) => {
+    const lowerBound = new Date(Math.max(schedule.getTime() - TWO_HOURS_MS, Date.now()));
+    return Post.findOne({
+        $or: [{ creator: userId }, { players: userId }],
+        schedule_datetime: { $gte: lowerBound, $lte: new Date(schedule.getTime() + TWO_HOURS_MS) },
+    });
+}
+
 export const writePost = (
     userId: Types.ObjectId,
     game_name: "football" | "cricket" | "badminton" | "basketball" | "tennis" | "frisbee",
