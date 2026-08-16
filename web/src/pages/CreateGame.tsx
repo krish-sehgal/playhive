@@ -1,5 +1,6 @@
 import React, { type JSX, useEffect, useState } from "react";
 import L from "leaflet";
+import { isAxiosError } from "axios";
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { Calendar, Clock, Crosshair, Minus, Plus, Search } from "lucide-react";
@@ -197,9 +198,9 @@ export default function CreateGame(): JSX.Element {
       await createGame(payload);
       alert("Game created successfully!");
       navigate("/");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err.response?.data?.message || "Failed to create game");
+      toast.error(isAxiosError(err) ? err.response?.data?.message : "Failed to create game");
     } finally {
       setSubmitting(false);
     }

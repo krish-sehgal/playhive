@@ -11,7 +11,7 @@ import { Link } from "react-router-dom";
 import { getNearbyGames } from "../api/post";
 
 function HomePage(): JSX.Element {
-  const { user, logout: clearAuth } = useAuthStore();
+  const { logout: clearAuth } = useAuthStore();
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
@@ -36,12 +36,13 @@ function HomePage(): JSX.Element {
   }
   
   const [games, setGames] = useState<Game[]>([]);
-  const [fetchingGames, setFetchingGames] = useState(false);
+  const [fetchingGames, setFetchingGames] = useState(
+    () => typeof navigator !== "undefined" && !!navigator.geolocation
+  );
 
   useEffect(() => {
     if (!navigator.geolocation) return;
 
-    setFetchingGames(true);
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         try {
@@ -49,7 +50,14 @@ function HomePage(): JSX.Element {
           const res = await getNearbyGames(latitude, longitude, 10000); // 10km radius
 
           if (res.data?.success) {
-            const fetchedGames: Game[] = res.data.data.map((post: any) => {
+            const fetchedGames: Game[] = res.data.data.map(
+              (post: {
+                _id: string;
+                game_name: string;
+                expected_players_level: string;
+                schedule_datetime: string;
+                distance: number;
+              }) => {
               const date = new Date(post.schedule_datetime);
               const dateString = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
               const timeString = date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });

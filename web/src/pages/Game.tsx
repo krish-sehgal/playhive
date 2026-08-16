@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { isAxiosError } from "axios";
 import type { GamePost } from "../types";
 import { ArrowLeft, Clock, Loader2, MapPin, Share2, Users } from "lucide-react";
 import Logo from "../components/Logo";
@@ -49,21 +50,16 @@ function Game() {
     const navigate = useNavigate();
     const userId = useAuthStore((state) => state.user);
 
-    const fetchGame = useCallback(() => {
+    useEffect(() => {
         if (!id) return;
-
-        setLoading(true);
-        setError("");
 
         getGame(id)
             .then((res) => setGame(res.data.data))
-            .catch((err) => setError(err.response?.data?.message || "Failed to load game"))
+            .catch((err: unknown) =>
+                setError(isAxiosError(err) ? err.response?.data?.message : "Failed to load game")
+            )
             .finally(() => setLoading(false));
     }, [id]);
-
-    useEffect(() => {
-        fetchGame();
-    }, [fetchGame]);
 
     async function handleJoin() {
         if (!id) return;
@@ -74,8 +70,8 @@ function Game() {
             const res = await joinGame(id);
             setGame(res.data.data);
             toast.success("Joined the game!");
-        } catch (err: any) {
-            toast.error(err.response?.data?.message || "Failed to join game");
+        } catch (err: unknown) {
+            toast.error(isAxiosError(err) ? err.response?.data?.message : "Failed to join game");
         } finally {
             setJoining(false);
         }

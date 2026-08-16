@@ -20,5 +20,5 @@ export function useAuth() {
         }
 
         loadUser();
-    }, []);
+    }, [setUser, setLoading]);
 }

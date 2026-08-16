@@ -4,32 +4,9 @@ import { auth } from "../firebase";
 import { getCurrentUser, login } from "../api/auth";
 import { useAuthStore } from "../store/auth.store";
 import { useNavigate } from "react-router-dom";
-import { MapPin, UserCheck, Zap } from "lucide-react";
-import type { Feature } from "../types";
 import Logo from "../components/Logo";
-import FeatureRow from "../components/FeatureRow";
 
 const provider = new GoogleAuthProvider();
-
-// ---- Data -------------------------------------------------------------------
-
-const FEATURES: Feature[] = [
-  {
-    icon: MapPin,
-    title: "Games Near You",
-    description: "Discover matches close to home or work.",
-  },
-  {
-    icon: UserCheck,
-    title: "Real Players",
-    description: "Join active games with verified hosts.",
-  },
-  {
-    icon: Zap,
-    title: "Join in 60s",
-    description: "Fast discovery, fewer taps, no friction.",
-  },
-];
 
 function GoogleButton({
   loading,
