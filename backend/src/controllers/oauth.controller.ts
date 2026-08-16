@@ -6,6 +6,14 @@ import asyncHandler from '../utils/asyncHandler.js';
 import { createUser, getUser } from '../services/user.service.js';
 import { signAccessToken } from '../utils/jwt.js';
 
+const isProduction = process.env.NODE_ENV === 'production';
+
+const cookieOptions = {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? ('none' as const) : ('lax' as const),
+};
+
 export const handleGoogleLogin = asyncHandler(
     async (req: Request, res: Response) => {
         const { token } = req.body;
@@ -31,11 +39,7 @@ export const handleGoogleLogin = asyncHandler(
 
         const accessToken = signAccessToken({ userId: user._id.toString() });
 
-        res.cookie('accessToken', accessToken, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-        });
+        res.cookie('accessToken', accessToken, cookieOptions);
 
         res.status(200).json(new ApiResponse(200, "Login successful", { ...user.toObject(), accessToken }));
     }
@@ -43,11 +47,7 @@ export const handleGoogleLogin = asyncHandler(
 
 export const handleLogout = asyncHandler(
     async (req: Request, res: Response) => {
-        res.clearCookie('accessToken', {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-        });
+        res.clearCookie('accessToken', cookieOptions);
 
         res.status(200).json(new ApiResponse(200, "logout successfull"));
     }
