@@ -1,8 +1,8 @@
-import type { Types } from "mongoose";
+import { Types } from "mongoose";
 import Post from "../models/post.model.js";
 import type { IPopulatedPost } from "../types/index.js";
 
-const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+export const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
 
 export const findScheduleConflict = (userId: string, schedule: Date) => {
     const lowerBound = new Date(Math.max(schedule.getTime() - TWO_HOURS_MS, Date.now()));
@@ -38,8 +38,12 @@ export const writePost = (
 export const readNearbyPosts = (
     latitude: number,
     longitude: number,
-    radius: number
+    radius: number,
+    userId: string
 ) => {
+    const now = new Date();
+    const twoHoursAgo = new Date(Date.now() - TWO_HOURS_MS);
+
     return Post.aggregate([
         {
             $geoNear: {
@@ -50,6 +54,14 @@ export const readNearbyPosts = (
                 distanceField: "distance",
                 maxDistance: radius,
                 spherical: true
+            }
+        },
+        {
+            $match: {
+                $or: [
+                    { schedule_datetime: { $gte: now } },
+                    { schedule_datetime: { $gte: twoHoursAgo }, players: new Types.ObjectId(userId) }
+                ]
             }
         }
     ]);

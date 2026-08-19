@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 import asyncHandler from "../utils/asyncHandler.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
-import { writePost, readNearbyPosts, getPost, joinPost, findScheduleConflict } from "../services/post.service.js";
+import { writePost, readNearbyPosts, getPost, joinPost, findScheduleConflict, TWO_HOURS_MS } from "../services/post.service.js";
 import { GAME_NAMES } from "../types/index.js";
 
 export const createPost = asyncHandler(
@@ -80,6 +80,10 @@ export const createPost = asyncHandler(
 
 export const listNearbyPosts = asyncHandler(
     async (req: Request, res: Response) => {
+        if (!req.user || !req.user.userId) {
+            throw new ApiError(401, 'Unauthorized');
+        }
+
         const { latitude, longitude, radius } = req.query;
 
         const lat = Number(latitude);
@@ -110,7 +114,7 @@ export const listNearbyPosts = asyncHandler(
             throw new ApiError(400, 'Invalid radius');
         }
 
-        const posts = await readNearbyPosts(lat, lng, rad);
+        const posts = await readNearbyPosts(lat, lng, rad, req.user.userId);
 
         res.status(200).json(new ApiResponse(200, 'Nearby posts retrieved successfully', posts));
     }
@@ -118,6 +122,10 @@ export const listNearbyPosts = asyncHandler(
 
 export const findPost = asyncHandler(
     async (req, res) => {
+        if (!req.user || !req.user.userId) {
+            throw new ApiError(401, 'Unauthorized');
+        }
+
         const id = typeof req.params.id === 'string' ? req.params.id : undefined;
 
         if (!id || !mongoose.Types.ObjectId.isValid(id)) {
@@ -127,6 +135,16 @@ export const findPost = asyncHandler(
         const post = await getPost(id);
 
         if (!post) {
+            throw new ApiError(404, "Post not found");
+        }
+
+        const now = Date.now();
+        const schedule = new Date(post.schedule_datetime).getTime();
+        const isParticipant =
+            post.creator._id.toString() === req.user.userId
+            || (post.players ?? []).some((player) => player._id.toString() === req.user!.userId);
+
+        if (now >= schedule && (now >= schedule + TWO_HOURS_MS || !isParticipant)) {
             throw new ApiError(404, "Post not found");
         }
 
