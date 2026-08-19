@@ -1,7 +1,20 @@
 import { Play } from "lucide-react";
-import { type JSX } from "react";
+import { useEffect, useState, type JSX } from "react";
 
 export default function AppLoader(): JSX.Element {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setProgress((prev) => {
+        if (prev < 75) return Math.min(prev + ((75 / 3) * 0.1), 75);
+        if (prev < 90) return Math.min(prev + ((20 / 2) * 0.1), 95);
+        return prev;
+      });
+    }, 100);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <div className="flex h-screen w-full flex-col items-center justify-center bg-neutral-950 text-white">
       {/* Glowing icon */}
@@ -20,20 +33,17 @@ export default function AppLoader(): JSX.Element {
       {/* Subtitle */}
       <p className="mt-2 text-sm text-neutral-500">Find your game. Fast.</p>
 
-      {/* Dots indicator */}
-      <div className="absolute bottom-14 flex items-center gap-2">
-        <span
-          className="h-2 w-2 animate-bounce rounded-full bg-emerald-400"
-          style={{ animationDelay: "0ms", animationDuration: "900ms" }}
-        />
-        <span
-          className="h-2 w-2 animate-bounce rounded-full bg-emerald-400"
-          style={{ animationDelay: "150ms", animationDuration: "900ms" }}
-        />
-        <span
-          className="h-2 w-2 animate-bounce rounded-full bg-emerald-400"
-          style={{ animationDelay: "300ms", animationDuration: "900ms" }}
-        />
+      {/* Loading bar */}
+      <div className="absolute bottom-14 w-64">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-800">
+          <div
+            className="h-full rounded-full bg-emerald-400 transition-[width] duration-100 ease-linear"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <p className="mt-2 text-center text-xs text-neutral-500">
+          {Math.floor(progress)}%
+        </p>
       </div>
     </div>
   );
