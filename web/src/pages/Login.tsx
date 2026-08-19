@@ -3,10 +3,21 @@ import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { auth } from "../firebase";
 import { getCurrentUser, login } from "../api/auth";
 import { useAuthStore } from "../store/auth.store";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Logo from "../components/Logo";
 
 const provider = new GoogleAuthProvider();
+
+function getSafeRedirect(raw: string | null): string | null {
+    if (!raw) return null;
+    if (!raw.startsWith("/") || raw.startsWith("//") || raw.includes("://")) {
+        return null;
+    }
+    if (raw === "/" || raw === "/create" || raw === "/profile" || raw.startsWith("/game/")) {
+        return raw;
+    }
+    return null;
+}
 
 function GoogleButton({
   loading,
@@ -48,6 +59,7 @@ function GoogleButton({
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const setUser = useAuthStore((state) => state.setUser);
   const [loading, setLoading] = useState(false);
 
@@ -56,8 +68,6 @@ function Login() {
       setLoading(true);
       const result = await signInWithPopup(auth, provider);
       const token = await result.user.getIdToken();
-
-      console.log(token);
 
       const response = await login(token);
 
@@ -70,7 +80,8 @@ function Login() {
 
       setUser(user.data.data.userId);
 
-      navigate("/");
+      const redirect = new URLSearchParams(location.search).get("redirect");
+      navigate(getSafeRedirect(redirect) ?? "/", { replace: true });
     } catch (error) {
       console.error("Error during Google login:", error);
     } finally {

@@ -113,6 +113,24 @@ function Game() {
     const isJoined = userId !== null && players.some((p) => p._id === userId);
     const isHost = userId !== null && game.creator._id === userId;
 
+    async function handleShare() {
+        const url = `${window.location.origin}/game/${id}`;
+        const title = `${sport} · ${level}`;
+        const text = `Join me at this ${sport} game on PlayHive!`;
+
+        if (navigator.share) {
+            try {
+                await navigator.share({ title, text, url });
+                return;
+            } catch (err) {
+                if ((err as Error).name === "AbortError") return;
+            }
+        }
+
+        await navigator.clipboard.writeText(url);
+        toast.success("Link copied to clipboard!");
+    }
+
     return (
         <div className="min-h-screen w-full bg-black text-white">
             {/* Top bar */}
@@ -129,7 +147,10 @@ function Game() {
                     </span>
                 </div>
                 <div className="flex items-center gap-3">
-                    <button className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-800 text-neutral-300 hover:bg-neutral-900">
+                    <button
+                        onClick={handleShare}
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-neutral-800 text-neutral-300 hover:bg-neutral-900"
+                    >
                         <Share2 size={15} />
                     </button>
                     <Avatar initials={hostInitial} imgUrl={creatorAvatar} />
